@@ -34,7 +34,10 @@ let package = Package(
         ),
         .testTarget(
             name: "MarketKitTests",
-            dependencies: ["MarketKit"]
+            dependencies: [
+                "MarketKit",
+                .product(name: "GRDB", package: "GRDB.swift"),
+            ]
         ),
     ]
 )
