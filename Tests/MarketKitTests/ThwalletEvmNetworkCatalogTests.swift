@@ -52,10 +52,10 @@ final class ThwalletEvmNetworkCatalogTests: XCTestCase {
             tokenRecords: [validContract, unsafeContract, mantlePseudoNative, duplicateLegacy, duplicateEip20, unicodeNumeralContract]
         )
 
-        XCTAssertEqual(result.blockchainRecords.map(\.uid), ["cronos", "blast", "mantle", "sei-network", "hyperevm", "robinhood"])
+        XCTAssertEqual(result.blockchainRecords.map(\.uid), ["cronos", "blast", "mantle", "sei-network", "hyperevm"])
         XCTAssertEqual(Set(result.coins.map(\.uid)).count, result.coins.count)
         XCTAssertEqual(result.coins.filter { $0.uid == "ethereum" }.count, 1)
-        XCTAssertEqual(result.tokenRecords.filter { $0.type == "native" }.count, 6)
+        XCTAssertEqual(result.tokenRecords.filter { $0.type == "native" }.count, 5)
         XCTAssertFalse(result.tokenRecords.contains { $0.coinUid == "tether" })
         XCTAssertFalse(result.tokenRecords.contains { $0.coinUid == "unsafe-unicode" })
         XCTAssertEqual(
@@ -187,6 +187,46 @@ final class ThwalletEvmNetworkCatalogTests: XCTestCase {
             XCTAssertEqual(nativeRows.first?.decimals, 18)
             XCTAssertNil(nativeRows.first?.reference)
         }
+    }
+
+    func testPersistedBlockchainUidsAreStable() {
+        XCTAssertEqual(ThwalletEvmNetworkCatalog.networks.map(\.blockchainUid), ["cronos", "blast", "mantle", "sei-network", "hyperevm"])
+
+        for uid in ["cronos", "blast", "mantle", "sei-network", "hyperevm"] {
+            let blockchainType = BlockchainType(uid: uid)
+            XCTAssertEqual(blockchainType, .unsupported(uid: uid))
+            XCTAssertEqual(blockchainType.uid, uid)
+            XCTAssertEqual(TokenQuery(id: "\(uid)|native"), TokenQuery(blockchainType: blockchainType, tokenType: .native))
+        }
+    }
+
+    func testRobinhoodUsesUpstreamBlockchainTypeAndIsNotManaged() {
+        XCTAssertEqual(BlockchainType(uid: "robinhood"), .robinhood)
+        XCTAssertEqual(BlockchainType.robinhood.uid, "robinhood")
+        XCTAssertEqual(TokenQuery(id: "robinhood|native"), TokenQuery(blockchainType: .robinhood, tokenType: .native))
+        XCTAssertFalse(ThwalletEvmNetworkCatalog.networks.contains { $0.blockchainUid == "robinhood" })
+
+        let blockchain = BlockchainRecord(uid: "robinhood", name: "Robinhood Chain", explorerUrl: "https://robinhoodchain.blockscout.com/token/$ref")
+        let native = TokenRecord(coinUid: "ethereum", blockchainUid: "robinhood", type: "native", decimals: 18)
+        let contract = TokenRecord(
+            coinUid: "global-dollar",
+            blockchainUid: "robinhood",
+            type: "eip20",
+            decimals: 6,
+            reference: "0x5fc5360d0400a0fd4f2af552add042d716f1d168"
+        )
+
+        let result = ThwalletEvmNetworkCatalog.normalize(
+            coins: [],
+            blockchainRecords: [blockchain],
+            tokenRecords: [native, contract]
+        )
+
+        XCTAssertEqual(result.blockchainRecords.filter { $0.uid == "robinhood" }.map(\.explorerUrl), [blockchain.explorerUrl])
+        let robinhoodTokens = result.tokenRecords.filter { $0.blockchainUid == "robinhood" }
+        XCTAssertEqual(robinhoodTokens.count, 2)
+        XCTAssertTrue(robinhoodTokens.contains { $0 === native })
+        XCTAssertTrue(robinhoodTokens.contains { $0 === contract })
     }
 
     private func snapshot(_ data: ThwalletEvmNetworkCatalog.NormalizedData) -> [String] {

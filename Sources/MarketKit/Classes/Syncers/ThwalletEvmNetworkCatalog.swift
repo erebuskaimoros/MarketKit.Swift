@@ -1,6 +1,10 @@
 import Foundation
 
-/// Normalizes the six EVM networks enabled by Thwallet at the MarketKit storage boundary.
+/// Normalizes the five Thwallet-only EVM networks at the MarketKit storage boundary.
+///
+/// Robinhood Chain was managed here until upstream MarketKit added `BlockchainType.robinhood`
+/// with the same persisted uid (`robinhood`); its rows now pass through unchanged so upstream
+/// metadata is authoritative.
 ///
 /// The market API historically represented these networks as unsupported per-chain token types,
 /// often without a contract address or decimals. Wallet code must never infer a spendable EIP-20
@@ -53,12 +57,6 @@ enum ThwalletEvmNetworkCatalog {
             blockchainName: "HyperEVM",
             explorerUrl: "https://hyperevmscan.io/address/$ref",
             nativeCoin: Coin(uid: "hyperliquid", name: "Hyperliquid", code: "HYPE", coinGeckoId: "hyperliquid")
-        ),
-        Network(
-            blockchainUid: "robinhood",
-            blockchainName: "Robinhood Chain",
-            explorerUrl: "https://robinhoodchain.blockscout.com/address/$ref",
-            nativeCoin: Coin(uid: "ethereum", name: "Ethereum", code: "ETH", coinGeckoId: "ethereum")
         ),
     ]
 
