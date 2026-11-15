@@ -37,6 +37,7 @@ let package = Package(
             dependencies: [
                 "MarketKit",
                 .product(name: "GRDB", package: "GRDB.swift"),
+                .product(name: "HsToolKit", package: "HsToolKit.Swift"),
             ]
         ),
     ]
