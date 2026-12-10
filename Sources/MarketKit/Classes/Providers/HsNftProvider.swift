@@ -13,7 +13,11 @@ class HsNftProvider {
         self.baseUrl = baseUrl
         self.networkManager = networkManager
 
-        headers = apiKey.flatMap { HTTPHeaders([HTTPHeader(name: "apikey", value: $0)]) }
+        headers = apiKey.flatMap { HTTPHeaders([HTTPHeader(name: HsProvider.apiKeyHeaderName, value: $0)]) }
+    }
+
+    var headerDictionary: [String: String] {
+        headers?.dictionary ?? [:]
     }
 }
 
