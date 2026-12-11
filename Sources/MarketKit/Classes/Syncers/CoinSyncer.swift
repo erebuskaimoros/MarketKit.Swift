@@ -8,7 +8,7 @@ class CoinSyncer {
     private let keyTokensLastSyncTimestamp = "coin-syncer-tokens-last-sync-timestamp"
     private let keyInitialSyncVersion = "coin-syncer-initial-sync-version"
     private let limit = 1000
-    private let currentVersion = 4
+    private let currentVersion = 5
 
     private let storage: CoinStorage
     private let hsProvider: HsProvider
@@ -36,10 +36,15 @@ class CoinSyncer {
                 blockchainRecords: blockchainRecords,
                 tokenRecords: transform(tokenRecords: tokenRecords)
             )
-            let normalized = ThwalletDogecoinCatalog.normalize(
+            let dogecoinNormalized = ThwalletDogecoinCatalog.normalize(
                 coins: evmNormalized.coins,
                 blockchainRecords: evmNormalized.blockchainRecords,
                 tokenRecords: evmNormalized.tokenRecords
+            )
+            let normalized = ThwalletCosmosCatalog.normalize(
+                coins: dogecoinNormalized.coins,
+                blockchainRecords: dogecoinNormalized.blockchainRecords,
+                tokenRecords: dogecoinNormalized.tokenRecords
             )
             try storage.update(
                 coins: normalized.coins,
@@ -120,10 +125,15 @@ extension CoinSyncer {
                 blockchainRecords: blockchainRecords,
                 tokenRecords: transform(tokenRecords: tokenRecords)
             )
-            let normalized = ThwalletDogecoinCatalog.normalize(
+            let dogecoinNormalized = ThwalletDogecoinCatalog.normalize(
                 coins: evmNormalized.coins,
                 blockchainRecords: evmNormalized.blockchainRecords,
                 tokenRecords: evmNormalized.tokenRecords
+            )
+            let normalized = ThwalletCosmosCatalog.normalize(
+                coins: dogecoinNormalized.coins,
+                blockchainRecords: dogecoinNormalized.blockchainRecords,
+                tokenRecords: dogecoinNormalized.tokenRecords
             )
             try storage.update(
                 coins: normalized.coins,

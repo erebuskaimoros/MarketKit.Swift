@@ -26,6 +26,7 @@ public enum BlockchainType {
     case stellar
     case thorChain
     case mayaChain
+    case cosmos
     case xrp
     case near
     case unsupported(uid: String)
@@ -59,6 +60,7 @@ public enum BlockchainType {
         case "stellar": self = .stellar
         case "thorchain": self = .thorChain
         case "mayachain": self = .mayaChain
+        case "cosmos": self = .cosmos
         case "xrp": self = .xrp
         case "near-protocol": self = .near
         default: self = .unsupported(uid: uid)
@@ -94,6 +96,7 @@ public enum BlockchainType {
         case .stellar: return "stellar"
         case .thorChain: return "thorchain"
         case .mayaChain: return "mayachain"
+        case .cosmos: return "cosmos"
         case .xrp: return "xrp"
         case .near: return "near-protocol"
         case let .unsupported(uid): return uid
